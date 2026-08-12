@@ -1,0 +1,17 @@
+*.log
+*.tmp
+*.err
+
+.env
+.env.*
+!.env.example
+
+.agents/
+.codex/
+
+__pycache__/
+*.py[cod]
+
+work/portal_sessions.json
+work/portal_sessions.*.tmp
+work/redmine_proxy.err

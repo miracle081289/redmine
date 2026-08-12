@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="230" viewBox="0 0 920 230" role="img" aria-label="BNK Commercial Bank">
+  <defs>
+    <linearGradient id="signBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f4f2ee"/>
+    </linearGradient>
+    <linearGradient id="redPanel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f03535"/>
+      <stop offset=".52" stop-color="#df151f"/>
+      <stop offset="1" stop-color="#b90711"/>
+    </linearGradient>
+    <filter id="softShadow" x="-8%" y="-18%" width="116%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#14233b" flood-opacity=".18"/>
+    </filter>
+  </defs>
+
+  <rect x="8" y="8" width="904" height="214" rx="10" fill="url(#signBg)" filter="url(#softShadow)"/>
+  <rect x="10" y="10" width="900" height="210" rx="8" fill="none" stroke="#dedbd3" stroke-width="2"/>
+
+  <path d="M736 10H910V220H690C728 172 728 61 736 10Z" fill="url(#redPanel)"/>
+  <path d="M724 10H759C735 63 740 158 705 220H670C710 163 706 66 724 10Z" fill="#ffffff" opacity=".88"/>
+
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif" dominant-baseline="middle">
+    <text x="54" y="118" fill="#df0014" font-size="94" font-weight="900" letter-spacing="-3">BNK</text>
+    <text x="397" y="91" fill="#70695d" font-size="42" font-weight="800">Commercial</text>
+    <text x="397" y="142" fill="#70695d" font-size="58" font-weight="850">Bank</text>
+  </g>
+</svg>

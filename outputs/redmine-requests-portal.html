@@ -1,0 +1,3563 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Портал заявок</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --panel-soft: #fff1f1;
+      --text: #1f252c;
+      --muted: #69747f;
+      --line: #e1e5ea;
+      --accent: #e21b23;
+      --accent-strong: #b90f16;
+      --blue: #22577a;
+      --orange: #b85517;
+      --red: #d71920;
+      --green: #177245;
+      --navy: #14233b;
+      --shadow: 0 16px 42px rgba(20, 35, 59, .09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    body.auth-locked {
+      overflow: hidden;
+    }
+
+    body.auth-locked .app {
+      display: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .auth-screen {
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 34px;
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .8) 44%, rgba(226, 27, 35, .08) 100%),
+        url("bnk-home-hero.png") center / cover no-repeat;
+    }
+
+    body.auth-locked .auth-screen {
+      display: flex;
+    }
+
+    .auth-card {
+      width: min(430px, 100%);
+      background: rgba(255, 255, 255, .96);
+      border: 1px solid rgba(225, 229, 234, .9);
+      border-radius: 12px;
+      box-shadow: 0 30px 90px rgba(20, 35, 59, .18);
+      padding: 28px;
+    }
+
+    .auth-logo {
+      width: 172px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-logo img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .auth-card h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      color: var(--navy);
+    }
+
+    .auth-card p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .auth-field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #5b665f;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .auth-field input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid #d7dfe2;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .auth-field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(226, 27, 35, .12);
+    }
+
+    .auth-form button {
+      margin-top: 4px;
+      height: 44px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .auth-form button:disabled {
+      cursor: wait;
+      opacity: .72;
+    }
+
+    .auth-status {
+      min-height: 20px;
+      color: var(--accent-strong);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .auth-note {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #ffffff;
+      color: var(--text);
+      border-right: 1px solid var(--line);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 8px 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .brand:hover {
+      background: #fff8f8;
+    }
+
+    .brand-mark {
+      width: 82px;
+      height: 48px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0 7px;
+      box-shadow: 0 8px 22px rgba(20, 35, 59, .08);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark img {
+      width: 72px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #344152;
+      min-height: 42px;
+      border-radius: 8px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 11px;
+      cursor: pointer;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      background: #fff1f1;
+      color: var(--accent-strong);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--accent);
+      color: white;
+      min-height: 38px;
+      border-radius: 8px;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .user-card {
+      margin-left: auto;
+      min-width: 210px;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 8px 6px 12px;
+      box-shadow: 0 8px 22px rgba(20, 35, 59, .05);
+    }
+
+    .user-info {
+      min-width: 0;
+      display: grid;
+      gap: 1px;
+    }
+
+    .user-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.1;
+    }
+
+    .user-card strong {
+      display: block;
+      color: var(--navy);
+      font-size: 13px;
+      line-height: 1.2;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .logout-button {
+      min-width: 72px;
+      height: 32px;
+      border: 1px solid var(--line) !important;
+      border-radius: 8px;
+      background: #fff !important;
+      color: var(--accent-strong) !important;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 74px;
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 28px;
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      box-shadow: 0 8px 28px rgba(20, 35, 59, .06);
+    }
+
+    .page-title h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    .topbar-brand {
+      display: none;
+      width: 86px;
+      height: 36px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 5px;
+      margin-right: 12px;
+    }
+
+    .topbar-brand img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .page-title span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      min-height: 38px;
+      border-radius: 8px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .content {
+      padding: 24px 28px 32px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .view[hidden] {
+      display: none;
+    }
+
+    .main-menu {
+      display: grid;
+      gap: 16px;
+    }
+
+    .menu-hero {
+      position: relative;
+      min-height: calc(100vh - 96px);
+      border: 1px solid rgba(225, 229, 234, .9);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(20, 35, 59, .14);
+      background: var(--panel);
+      isolation: isolate;
+    }
+
+    .home-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.03) perspective(1200px) rotateX(.7deg);
+      filter: saturate(1.05) contrast(1.02);
+      z-index: -2;
+    }
+
+    .menu-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .86) 34%, rgba(255, 255, 255, .34) 64%, rgba(255, 255, 255, .08) 100%),
+        linear-gradient(180deg, rgba(20, 35, 59, .02), rgba(20, 35, 59, .18));
+      z-index: -1;
+    }
+
+    .menu-hero::after {
+      content: "";
+      position: absolute;
+      left: 34px;
+      top: 0;
+      width: 5px;
+      height: 172px;
+      border-radius: 0 0 8px 8px;
+      background: var(--accent);
+      box-shadow: 16px 28px 42px rgba(226, 27, 35, .22);
+    }
+
+    .home-welcome {
+      min-height: calc(100vh - 96px);
+      padding: 54px 56px;
+      display: grid;
+      grid-template-columns: minmax(360px, 720px);
+      align-items: center;
+    }
+
+    .home-copy {
+      display: grid;
+      gap: 18px;
+    }
+
+    .home-kicker {
+      width: fit-content;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+      border: 1px solid rgba(226, 27, 35, .18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .76);
+      padding: 8px 12px;
+      box-shadow: 0 10px 28px rgba(20, 35, 59, .08);
+    }
+
+    .home-welcome h2 {
+      margin: 0;
+      max-width: 620px;
+      color: var(--navy);
+      font-size: 48px;
+      line-height: 1.05;
+      font-weight: 900;
+      text-shadow:
+        0 2px 0 rgba(255, 255, 255, .9),
+        0 18px 34px rgba(20, 35, 59, .18);
+    }
+
+    .bank-title {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .bank-title .bank-bnk {
+      color: #e00012;
+      font-weight: 950;
+    }
+
+    .bank-title .bank-commercial {
+      color: #6d6659;
+      font-weight: 850;
+    }
+
+    .bank-banner {
+      width: min(620px, 100%);
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      filter: drop-shadow(0 18px 28px rgba(20, 35, 59, .16));
+    }
+
+    .home-intro {
+      max-width: 560px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .home-intro p {
+      margin: 0;
+      color: #3e4854;
+      font-size: 16px;
+      line-height: 1.62;
+    }
+
+    .home-intro strong {
+      color: var(--navy);
+    }
+
+    .home-divider {
+      width: 96px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 10px 22px rgba(226, 27, 35, .28);
+    }
+
+    .menu-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .menu-status {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .menu-status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    .menu-status-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .menu-status-row span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .menu-status-row strong {
+      color: var(--navy);
+      text-align: right;
+    }
+
+    .home-bottom {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 132px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(20, 35, 59, .04);
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .menu-card:hover {
+      border-color: rgba(226, 27, 35, .42);
+      background: #fff8f8;
+    }
+
+    .menu-card .nav-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--panel-soft);
+      display: grid;
+      place-items: center;
+      color: var(--accent-strong);
+      font-weight: 800;
+    }
+
+    .menu-card strong {
+      font-size: 17px;
+      color: var(--navy);
+    }
+
+    .menu-card span:last-child {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .placeholder-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 10px;
+    }
+
+    .placeholder-panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .project-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .project-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0;
+      min-height: 120px;
+      box-shadow: 0 14px 36px rgba(20, 35, 59, .08);
+      display: grid;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), rgba(226, 27, 35, 0));
+    }
+
+    .project-header {
+      width: 100%;
+      border: 0;
+      background: linear-gradient(180deg, #fff, #fbfcfd);
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      padding: 18px;
+      cursor: pointer;
+    }
+
+    .project-header:hover {
+      background: #fff8f8;
+    }
+
+    .project-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #fff1f1;
+      color: var(--accent);
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px rgba(226, 27, 35, .12);
+    }
+
+    .project-header-main {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .project-card h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--navy);
+    }
+
+    .project-chevron {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #fff1f1;
+      color: var(--accent);
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .project-description {
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .project-stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .project-stat-row span {
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: #f4f6f8;
+      color: var(--muted);
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .project-stat-row .open {
+      background: #eaf7f0;
+      color: var(--green);
+    }
+
+    .project-stat-row .risk {
+      background: #ffe8e8;
+      color: var(--red);
+    }
+
+    .project-children {
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 0;
+      padding: 8px 0;
+      background: #fbfcfd;
+    }
+
+    .project-child {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 13px 18px 13px 34px;
+      border-bottom: 1px solid #edf0f3;
+      align-items: center;
+      position: relative;
+    }
+
+    .project-child::before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 999px;
+      background: #dfe5ea;
+    }
+
+    .project-child:hover {
+      background: #fff;
+    }
+
+    .project-child:last-child {
+      border-bottom: 0;
+    }
+
+    .project-child-info {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .project-child-title {
+      border: 0;
+      background: transparent;
+      color: #005a9c;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .project-child-title:hover {
+      text-decoration: underline;
+    }
+
+    .project-child p {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .project-child-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .project-child-actions.single {
+      justify-content: flex-start;
+      padding: 0 18px 18px 72px;
+    }
+
+    .small-action {
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--navy);
+      padding: 0 10px;
+      cursor: pointer;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .small-action.red {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .small-action:hover {
+      border-color: #cbd3dc;
+      box-shadow: 0 8px 20px rgba(20, 35, 59, .08);
+    }
+
+    .small-action.red:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+
+    .project-count {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 112px;
+      box-shadow: 0 8px 22px rgba(23, 32, 29, .04);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 30px;
+      margin-top: 10px;
+    }
+
+    .metric small {
+      color: var(--green);
+      font-weight: 650;
+    }
+
+    .metric {
+      border-top: 3px solid rgba(226, 27, 35, .72);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 170px 170px 150px;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .connection-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(180px, 300px) auto;
+      gap: 10px;
+      align-items: end;
+      box-shadow: 0 8px 22px rgba(23, 32, 29, .04);
+    }
+
+    .connection-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .connection-field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .connection-status {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      min-height: 20px;
+      line-height: 1.45;
+    }
+
+    .connection-status.error {
+      color: var(--red);
+    }
+
+    .connection-status.ok {
+      color: var(--green);
+    }
+
+    .search,
+    .connection-panel input,
+    select {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 12px;
+      min-width: 0;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .table-panel,
+    .details {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      background: #f9fbfa;
+    }
+
+    tr {
+      cursor: pointer;
+    }
+
+    tr:hover,
+    tr.selected {
+      background: #eff8f5;
+    }
+
+    tr.project-group-row {
+      cursor: default;
+      background: #fbfcfd;
+    }
+
+    tr.project-group-row:hover {
+      background: #fbfcfd;
+    }
+
+    .project-group-cell {
+      padding: 12px 16px;
+      background: linear-gradient(90deg, #fff6f6, #fbfcfd);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .project-group-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .project-group-title strong {
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    .project-group-title span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ticket-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .ticket-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.open {
+      color: #1e4f78;
+      background: #e8f0ff;
+    }
+
+    .badge.work {
+      color: var(--orange);
+      background: #fff2e4;
+    }
+
+    .badge.done {
+      color: var(--green);
+      background: #e8f5ec;
+    }
+
+    .badge.risk {
+      color: var(--red);
+      background: #ffe8e8;
+    }
+
+    .priority {
+      font-weight: 700;
+    }
+
+    .details {
+      position: sticky;
+      top: 92px;
+    }
+
+    .details-head {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fff6f6;
+    }
+
+    .details-head span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .details-head h2 {
+      margin: 8px 0 12px;
+      font-size: 19px;
+      line-height: 1.25;
+    }
+
+    .details-body {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .field span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field strong,
+    .field p {
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .progress {
+      height: 8px;
+      border-radius: 999px;
+      background: #e7eee9;
+      overflow: hidden;
+    }
+
+    .progress div {
+      height: 100%;
+      width: 64%;
+      background: var(--accent);
+    }
+
+    .comments {
+      display: grid;
+      gap: 10px;
+    }
+
+    .comment {
+      border-left: 3px solid var(--accent);
+      background: #f7faf9;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      color: #31413b;
+      line-height: 1.45;
+    }
+
+    .issue-page {
+      display: grid;
+      gap: 14px;
+    }
+
+    .issue-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .issue-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .issue-shell {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .create-form-shell {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .create-form {
+      display: grid;
+      gap: 14px;
+      max-width: none;
+    }
+
+    .create-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .create-grid.full {
+      grid-column: 1 / -1;
+    }
+
+    .create-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .create-field.is-hidden {
+      display: none;
+    }
+
+    .create-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .create-field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .create-field input,
+    .create-field textarea,
+    .create-field select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .create-field textarea {
+      min-height: 220px;
+      resize: vertical;
+    }
+
+    .create-field.compact textarea {
+      min-height: 92px;
+    }
+
+    .create-field input[type="file"] {
+      padding: 8px 10px;
+      color: var(--muted);
+    }
+
+    .create-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+    }
+
+    .create-inline input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--red);
+    }
+
+    .create-section-title {
+      grid-column: 1 / -1;
+      margin: 6px 0 -2px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .create-status {
+      min-height: 22px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .create-status.error {
+      color: var(--red);
+    }
+
+    .create-status.ok {
+      color: var(--green);
+    }
+
+    .issue-main {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .issue-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .issue-title-row h2 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.3;
+    }
+
+    .issue-meta {
+      color: #52625c;
+      line-height: 1.35;
+      font-size: 13px;
+    }
+
+    .issue-fields {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(170px, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+
+    .issue-field {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f9fbfa;
+      padding: 8px 10px;
+    }
+
+    .issue-field span:first-child {
+      font-weight: 750;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .issue-field span:last-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    .issue-section {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .issue-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .summary-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7faf9;
+      padding: 10px 12px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .summary-card span:first-child {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .summary-card strong {
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .summary-card.status strong {
+      color: var(--accent-strong);
+    }
+
+    .summary-card.priority strong {
+      color: var(--orange);
+    }
+
+    .issue-section h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .issue-description {
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .issue-tabs {
+      display: flex;
+      gap: 6px;
+      background: #eef4f1;
+      border-top: 1px solid var(--line);
+      padding: 12px 14px 0;
+    }
+
+    .issue-tab {
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      background: #fff;
+      border-radius: 8px 8px 0 0;
+      min-height: 34px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .issue-tab:not(.active) {
+      background: #e9efec;
+      color: var(--muted);
+    }
+
+    .issue-history {
+      background: #fff;
+      border-top: 1px solid var(--line);
+      padding: 16px 20px 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .journal {
+      border-left: 3px solid #7cb7aa;
+      padding-left: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .journal strong {
+      color: var(--text);
+    }
+
+    .journal p {
+      margin: 0;
+      color: #31413b;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .children-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .child-issue {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f9fbfa;
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: 76px minmax(0, 1fr);
+      }
+
+      .brand div:last-child,
+      .nav-label {
+        display: none;
+      }
+
+      .brand {
+        justify-content: center;
+      }
+
+      .nav button {
+        justify-content: center;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .menu-hero {
+        min-height: auto;
+      }
+
+      .home-welcome {
+        grid-template-columns: 1fr;
+      }
+
+      .home-welcome h2 {
+        font-size: 38px;
+      }
+
+      .home-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .project-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .details {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .topbar-brand {
+        display: block;
+      }
+
+      .topbar {
+        height: auto;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 16px;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .menu-button {
+        flex: 1;
+      }
+
+      .primary {
+        flex: 1;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .metrics,
+      .menu-grid,
+      .project-grid,
+      .connection-panel,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-hero {
+        min-height: auto;
+      }
+
+      .home-image {
+        opacity: .5;
+      }
+
+      .home-welcome {
+        min-height: auto;
+        padding: 28px 24px;
+      }
+
+      .home-welcome h2 {
+        font-size: 30px;
+      }
+
+      .table-panel {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 720px;
+      }
+
+      .issue-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .issue-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .issue-field {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo"><img src="bnk-logo-tight.png" alt="BNK Commercial Bank"></div>
+      <h1>Вход в портал</h1>
+      <p>Авторизация через Redmine. Используется настроенный источник <strong>BNK LDAP Authentication</strong>.</p>
+      <form class="auth-form" id="authForm">
+        <div class="auth-field">
+          <label for="authUsername">Логин</label>
+          <input id="authUsername" name="username" autocomplete="username" placeholder="username или user@domain">
+        </div>
+        <div class="auth-field">
+          <label for="authPassword">Пароль</label>
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Пароль Redmine / LDAP">
+        </div>
+        <button id="authSubmit" type="submit">Войти</button>
+        <div class="auth-status" id="authStatus"></div>
+      </form>
+      <div class="auth-note">Используйте тот же логин и пароль, с которым входите в Redmine. LDAP-настройки берет сам Redmine.</div>
+    </div>
+  </section>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand" data-view="menu">
+        <div class="brand-mark"><img src="bnk-logo-tight.png" alt="BNK Commercial Bank"></div>
+        <div>
+          <strong>BNK Service</strong>
+          <span>портал заявок</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Основная навигация">
+        <button data-view="menu"><span class="nav-icon">⌂</span><span class="nav-label">Главное меню</span></button>
+        <button data-view="tickets" class="active"><span class="nav-icon">□</span><span class="nav-label">Заявки</span></button>
+        <button data-view="projects"><span class="nav-icon">◇</span><span class="nav-label">Проекты</span></button>
+        <button data-view="performers"><span class="nav-icon">◌</span><span class="nav-label">Исполнители</span></button>
+        <button data-view="reports"><span class="nav-icon">△</span><span class="nav-label">Отчеты</span></button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title-wrap">
+          <div class="topbar-brand"><img src="bnk-logo-tight.png" alt="BNK Commercial Bank"></div>
+          <div class="page-title">
+            <h1 id="pageTitle">Заявки</h1>
+            <span id="pageSubtitle">Единая очередь обращений, задач и инцидентов</span>
+          </div>
+        </div>
+        <div class="user-card">
+          <div class="user-info">
+            <span>Redmine</span>
+            <strong id="currentUser">users</strong>
+          </div>
+          <button class="logout-button" id="logoutButton" type="button">Выйти</button>
+        </div>
+        <div class="actions">
+          <button class="menu-button" id="mainMenuButton" type="button">☰ Меню</button>
+          <button class="icon-button" title="Уведомления">🔔</button>
+          <button class="icon-button" title="Экспорт">⇩</button>
+          <button class="primary">+ Новая заявка</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="view main-menu" id="menuView" hidden>
+          <section class="menu-hero">
+            <img class="home-image" src="bnk-home-hero.png" alt="BNK Commercial Bank ITSM">
+            <div class="home-welcome">
+              <div class="home-copy">
+                <span class="home-kicker">ITSM портал заявок</span>
+                <img class="bank-banner" src="bnk-commercial-bank-sign.svg" alt="BNK Commercial Bank">
+                <div class="home-divider"></div>
+                <div class="home-intro">
+                  <p>Добро пожаловать в корпоративную систему управления ИТ-услугами BNK Commercial Bank.</p>
+                  <p>Платформа объединяет обработку инцидентов, сервисных запросов, изменений и задач, обеспечивая прозрачность процессов, оперативное выполнение обращений и высокий уровень качества обслуживания.</p>
+                  <p><strong>Надежные процессы. Быстрые решения. Современный банковский сервис.</strong></p>
+                </div>
+                <div class="menu-hero-actions">
+                  <button class="primary" data-view="tickets" type="button">Открыть заявки</button>
+                  <button class="menu-button" data-view="projects" type="button">Перейти к проектам</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="home-bottom" hidden>
+            <div class="menu-grid">
+              <button class="menu-card" data-view="tickets">
+                <span class="nav-icon">□</span>
+                <strong>Заявки</strong>
+                <span>Очередь обращений, фильтры и полная карточка заявки.</span>
+              </button>
+              <button class="menu-card" data-view="projects">
+                <span class="nav-icon">◇</span>
+                <strong>Проекты</strong>
+                <span>Дерево проектов Redmine и быстрый вход в проектные заявки.</span>
+              </button>
+              <button class="menu-card" data-view="performers">
+                <span class="nav-icon">◌</span>
+                <strong>Исполнители</strong>
+                <span>Нагрузка сотрудников, активные задачи и просрочки.</span>
+              </button>
+              <button class="menu-card" data-view="reports">
+                <span class="nav-icon">△</span>
+                <strong>Отчеты</strong>
+                <span>SLA, закрытые заявки, динамика обращений и экспорт.</span>
+              </button>
+            </div>
+            <aside class="menu-status">
+              <div class="menu-status-row">
+                <span>Redmine</span>
+                <strong>Подключено</strong>
+              </div>
+              <div class="menu-status-row">
+                <span>Заявки</span>
+                <strong>0</strong>
+              </div>
+              <div class="menu-status-row">
+                <span>Проекты</span>
+                <strong>0</strong>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="view" id="ticketsView">
+        <div class="metrics">
+          <article class="metric">
+            <span>Всего открыто</span>
+            <strong>248</strong>
+            <small>+12 за сутки</small>
+          </article>
+          <article class="metric">
+            <span>В работе</span>
+            <strong>73</strong>
+            <small>31 исполнитель</small>
+          </article>
+          <article class="metric">
+            <span>Риск SLA</span>
+            <strong>9</strong>
+            <small style="color: var(--red)">требуют реакции</small>
+          </article>
+          <article class="metric">
+            <span>Закрыто за неделю</span>
+            <strong>186</strong>
+            <small>+8% к прошлой</small>
+          </article>
+        </div>
+
+        <form class="connection-panel" id="connectionForm">
+          <div class="connection-field">
+            <label for="redmineUrl">URL или IP Redmine</label>
+            <input id="redmineUrl" type="url" placeholder="http://192.168.1.10/redmine">
+          </div>
+          <div class="connection-field">
+            <label for="redmineKey">API key</label>
+            <input id="redmineKey" type="password" placeholder="ключ из профиля Redmine">
+          </div>
+          <button class="primary" type="submit">Загрузить заявки</button>
+          <div class="connection-status" id="connectionStatus">
+            API key в Redmine: «Моя учетная запись» → «Показать ключ доступа API». REST API должен быть включен администратором.
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <input class="search" id="search" type="search" placeholder="Поиск по номеру, теме, проекту">
+          <select id="statusFilter">
+            <option value="">Все статусы</option>
+            <option value="open">Новая</option>
+            <option value="work">В работе</option>
+            <option value="done">Закрыта</option>
+            <option value="risk">Риск SLA</option>
+          </select>
+          <select id="projectFilter">
+            <option value="">Все проекты</option>
+            <option>Helpdesk</option>
+            <option>CRM</option>
+            <option>Infrastructure</option>
+          </select>
+          <select>
+            <option>Сначала новые</option>
+            <option>По приоритету</option>
+            <option>По SLA</option>
+          </select>
+        </div>
+
+        <div class="workspace">
+          <section class="table-panel" aria-label="Список заявок">
+            <table>
+              <thead>
+                <tr>
+                  <th>Заявка</th>
+                  <th>Статус</th>
+                  <th>Проект</th>
+                  <th>Исполнитель</th>
+                  <th>Приоритет</th>
+                  <th>SLA</th>
+                </tr>
+              </thead>
+              <tbody id="ticketRows"></tbody>
+            </table>
+          </section>
+
+          <aside class="details" id="details" aria-label="Карточка заявки"></aside>
+        </div>
+        </div>
+
+        <div class="view project-panel" id="projectsView" hidden>
+          <div class="toolbar">
+            <input class="search" id="projectSearch" type="search" placeholder="Поиск проекта">
+            <select id="projectSort">
+              <option value="open">Сначала с открытыми</option>
+              <option value="name">По названию</option>
+              <option value="total">По количеству заявок</option>
+            </select>
+            <button class="primary" id="refreshProjectsButton" type="button">Обновить проекты</button>
+          </div>
+          <div class="project-grid" id="projectGrid"></div>
+        </div>
+
+        <div class="view issue-page" id="createIssueView" hidden>
+          <div class="issue-toolbar">
+            <button class="menu-button" id="backToProjectsButton" type="button">← К проектам</button>
+            <div class="issue-actions">
+              <button class="primary" id="createIssueOpenRedmineButton" type="button">Открыть в Redmine</button>
+            </div>
+          </div>
+          <article class="create-form-shell">
+            <form class="create-form" id="createIssueForm">
+              <div class="create-grid">
+                <div class="create-field">
+                  <label for="createProjectName">Проект *</label>
+                  <input id="createProjectName" readonly>
+                </div>
+                <div class="create-field" id="createTrackerField">
+                  <label for="createTracker">Трекер</label>
+                  <select id="createTracker"></select>
+                </div>
+                <div class="create-field full">
+                  <label for="createSubject">Тема *</label>
+                  <input id="createSubject" required placeholder="Коротко опишите заявку">
+                </div>
+                <div class="create-field full">
+                  <label for="createDescription">Описание *</label>
+                  <textarea id="createDescription" required placeholder="Опишите детали, сроки, контакты или нужный результат"></textarea>
+                </div>
+                <div class="create-field" id="createStatusField">
+                  <label for="createStatus">Статус *</label>
+                  <select id="createStatus"></select>
+                </div>
+                <div class="create-field" id="createStartDateField">
+                  <label for="createStartDate">Дата начала</label>
+                  <input id="createStartDate" type="date">
+                </div>
+                <div class="create-field" id="createPriorityField">
+                  <label for="createPriority">Приоритет *</label>
+                  <select id="createPriority"></select>
+                </div>
+                <div class="create-field" id="createAssigneeField">
+                  <label for="createAssignee">Назначена</label>
+                  <select id="createAssignee"></select>
+                </div>
+                <div class="create-field" id="createDoneRatioField">
+                  <label for="createDoneRatio">Готовность</label>
+                  <select id="createDoneRatio">
+                    <option value="">По умолчанию</option>
+                    <option value="0">0 %</option>
+                    <option value="10">10 %</option>
+                    <option value="20">20 %</option>
+                    <option value="30">30 %</option>
+                    <option value="40">40 %</option>
+                    <option value="50">50 %</option>
+                    <option value="60">60 %</option>
+                    <option value="70">70 %</option>
+                    <option value="80">80 %</option>
+                    <option value="90">90 %</option>
+                    <option value="100">100 %</option>
+                  </select>
+                </div>
+                <div class="create-field" id="createDueDateField">
+                  <label for="createDueDate">Срок завершения</label>
+                  <input id="createDueDate" type="date">
+                </div>
+                <div class="create-field" id="createEstimatedHoursField">
+                  <label for="createEstimatedHours">Оценка времени</label>
+                  <input id="createEstimatedHours" type="number" min="0" step="0.25" placeholder="часы">
+                </div>
+                <div class="create-field" id="createPrivateField">
+                  <label for="createPrivate">Приватность</label>
+                  <label class="create-inline"><input id="createPrivate" type="checkbox"> Частная заявка</label>
+                </div>
+                <div class="create-section-title" id="createCustomFieldsTitle">Поля трекера</div>
+                <div class="create-grid full" id="createCustomFields"></div>
+                <div class="create-field full" id="createFilesField">
+                  <label for="createFiles">Файлы</label>
+                  <input id="createFiles" type="file" multiple>
+                </div>
+              </div>
+              <div class="issue-actions">
+                <button class="primary" id="createIssueSubmit" type="submit">Создать заявку</button>
+                <button class="menu-button" type="button" id="createIssueReset">Очистить</button>
+              </div>
+              <div class="create-status" id="createIssueStatus"></div>
+            </form>
+          </article>
+        </div>
+
+        <div class="view issue-page" id="issueView" hidden>
+          <div class="issue-toolbar">
+            <button class="menu-button" id="backToTicketsButton" type="button">← К списку заявок</button>
+            <div class="issue-actions">
+              <button class="icon-button" id="issueEditButton" title="Редактировать">✎</button>
+              <button class="icon-button" id="issueWatchButton" title="Следить">☆</button>
+              <button class="icon-button" id="issueCopyButton" title="Копировать">⧉</button>
+              <button class="primary" id="issueOpenRedmineButton" type="button">Открыть в Redmine</button>
+            </div>
+          </div>
+          <article class="issue-shell" id="issueShell"></article>
+        </div>
+
+        <div class="view placeholder-panel" id="performersView" hidden>
+          <h2>Исполнители</h2>
+          <p>Здесь будет нагрузка исполнителей: активные заявки, просрочки, среднее время реакции.</p>
+          <button class="primary" data-view="tickets" type="button">Вернуться к заявкам</button>
+        </div>
+
+        <div class="view placeholder-panel" id="reportsView" hidden>
+          <h2>Отчеты</h2>
+          <p>Здесь появятся отчеты по SLA, закрытым заявкам, проектам и выгрузка в Excel.</p>
+          <button class="primary" data-view="tickets" type="button">Вернуться к заявкам</button>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let redmineProjects = [];
+    let tickets = [
+      {
+        id: 18422,
+        title: "Не открывается карточка клиента в CRM",
+        meta: "Обновлено 14 минут назад",
+        status: "risk",
+        statusText: "Риск SLA",
+        project: "CRM",
+        assignee: "А. Нурлан",
+        priority: "Высокий",
+        sla: "43 мин",
+        author: "Отдел продаж",
+        description: "После авторизации карточка клиента зависает на загрузке. Ошибка повторяется у четырех менеджеров.",
+        progress: 78,
+        comment: "Проверяем последние изменения в интеграции с каталогом клиентов."
+      },
+      {
+        id: 18418,
+        title: "Настроить доступ новому сотруднику",
+        meta: "Обновлено 31 минуту назад",
+        status: "work",
+        statusText: "В работе",
+        project: "Helpdesk",
+        assignee: "М. Садыкова",
+        priority: "Средний",
+        sla: "5 ч 20 мин",
+        author: "HR",
+        description: "Нужно выдать учетную запись, почту, доступ к VPN и группе проекта.",
+        progress: 52,
+        comment: "Почта создана, ожидаем подтверждение по VPN."
+      },
+      {
+        id: 18411,
+        title: "Сбой резервного копирования на сервере DB-02",
+        meta: "Обновлено 1 час назад",
+        status: "open",
+        statusText: "Новая",
+        project: "Infrastructure",
+        assignee: "Не назначен",
+        priority: "Критический",
+        sla: "1 ч 10 мин",
+        author: "Мониторинг",
+        description: "Ночная задача backup_daily завершилась ошибкой записи на сетевое хранилище.",
+        progress: 18,
+        comment: "Автоматически создано из события мониторинга."
+      },
+      {
+        id: 18396,
+        title: "Обновить шаблон договора",
+        meta: "Закрыто вчера",
+        status: "done",
+        statusText: "Закрыта",
+        project: "CRM",
+        assignee: "Д. Ахметов",
+        priority: "Низкий",
+        sla: "в срок",
+        author: "Юридический отдел",
+        description: "Добавить новый пункт о сроках оплаты и обновить шаблон в CRM.",
+        progress: 100,
+        comment: "Шаблон опубликован, пользователи уведомлены."
+      }
+    ];
+
+    const rows = document.querySelector("#ticketRows");
+    const details = document.querySelector("#details");
+    const search = document.querySelector("#search");
+    const statusFilter = document.querySelector("#statusFilter");
+    const projectFilter = document.querySelector("#projectFilter");
+    const connectionForm = document.querySelector("#connectionForm");
+    const redmineUrl = document.querySelector("#redmineUrl");
+    const redmineKey = document.querySelector("#redmineKey");
+    const connectionStatus = document.querySelector("#connectionStatus");
+    const projectGrid = document.querySelector("#projectGrid");
+    const projectSearch = document.querySelector("#projectSearch");
+    const projectSort = document.querySelector("#projectSort");
+    const refreshProjectsButton = document.querySelector("#refreshProjectsButton");
+    const mainMenuButton = document.querySelector("#mainMenuButton");
+    const pageTitle = document.querySelector("#pageTitle");
+    const pageSubtitle = document.querySelector("#pageSubtitle");
+    const issueShell = document.querySelector("#issueShell");
+    const backToTicketsButton = document.querySelector("#backToTicketsButton");
+    const issueOpenRedmineButton = document.querySelector("#issueOpenRedmineButton");
+    const backToProjectsButton = document.querySelector("#backToProjectsButton");
+    const createIssueOpenRedmineButton = document.querySelector("#createIssueOpenRedmineButton");
+    const createIssueForm = document.querySelector("#createIssueForm");
+    const createProjectName = document.querySelector("#createProjectName");
+    const createTrackerField = document.querySelector("#createTrackerField");
+    const createTracker = document.querySelector("#createTracker");
+    const createSubject = document.querySelector("#createSubject");
+    const createDescription = document.querySelector("#createDescription");
+    const createStatusField = document.querySelector("#createStatusField");
+    const createStatus = document.querySelector("#createStatus");
+    const createPriorityField = document.querySelector("#createPriorityField");
+    const createPriority = document.querySelector("#createPriority");
+    const createAssigneeField = document.querySelector("#createAssigneeField");
+    const createAssignee = document.querySelector("#createAssignee");
+    const createDoneRatioField = document.querySelector("#createDoneRatioField");
+    const createDoneRatio = document.querySelector("#createDoneRatio");
+    const createStartDateField = document.querySelector("#createStartDateField");
+    const createStartDate = document.querySelector("#createStartDate");
+    const createDueDateField = document.querySelector("#createDueDateField");
+    const createDueDate = document.querySelector("#createDueDate");
+    const createEstimatedHoursField = document.querySelector("#createEstimatedHoursField");
+    const createEstimatedHours = document.querySelector("#createEstimatedHours");
+    const createPrivateField = document.querySelector("#createPrivateField");
+    const createPrivate = document.querySelector("#createPrivate");
+    const createCustomFields = document.querySelector("#createCustomFields");
+    const createCustomFieldsTitle = document.querySelector("#createCustomFieldsTitle");
+    const createFiles = document.querySelector("#createFiles");
+    const createIssueSubmit = document.querySelector("#createIssueSubmit");
+    const createIssueReset = document.querySelector("#createIssueReset");
+    const createIssueStatus = document.querySelector("#createIssueStatus");
+    const menuRefreshButton = document.querySelector("#menuRefreshButton");
+    const menuRedmineStatus = document.querySelector("#menuRedmineStatus");
+    const menuTicketCount = document.querySelector("#menuTicketCount");
+    const menuProjectCount = document.querySelector("#menuProjectCount");
+    const authForm = document.querySelector("#authForm");
+    const authUsername = document.querySelector("#authUsername");
+    const authPassword = document.querySelector("#authPassword");
+    const authSubmit = document.querySelector("#authSubmit");
+    const authStatus = document.querySelector("#authStatus");
+    const currentUser = document.querySelector("#currentUser");
+    const logoutButton = document.querySelector("#logoutButton");
+    const navButtons = document.querySelectorAll("[data-view]");
+    const views = {
+      menu: document.querySelector("#menuView"),
+      tickets: document.querySelector("#ticketsView"),
+      projects: document.querySelector("#projectsView"),
+      createIssue: document.querySelector("#createIssueView"),
+      issue: document.querySelector("#issueView"),
+      performers: document.querySelector("#performersView"),
+      reports: document.querySelector("#reportsView")
+    };
+    const viewMeta = {
+      menu: ["Главное меню", "Выберите раздел портала"],
+      tickets: ["Заявки", "Единая очередь обращений, задач и инцидентов"],
+      projects: ["Проекты", "Сводка по проектам Redmine"],
+      createIssue: ["Создание заявки", "Форма Redmine внутри портала"],
+      issue: ["Карточка заявки", "Полная информация, поля и история"],
+      performers: ["Исполнители", "Нагрузка и активные задачи сотрудников"],
+      reports: ["Отчеты", "SLA, динамика и выгрузки"]
+    };
+    let selectedId = tickets[0].id;
+
+    const defaultRedmineUrl = "http://10.210.119.86";
+    const defaultRedmineKey = "";
+    const collapsedProjects = new Set();
+    let createIssueContext = null;
+    let createIssueMeta = {
+      trackers: [],
+      statuses: [],
+      priorities: [],
+      memberships: [],
+      customFields: []
+    };
+    const createCustomFieldOrder = [
+      "подразделение",
+      "категория",
+      "позиция категории",
+      "рабочее место",
+      "тип задачи",
+      "информационная система",
+      "ис для тестирования",
+      "среда",
+      "источник запроса",
+      "пред срок завершения",
+      "модуль",
+      "prefix",
+      "модель оборудования",
+      "дата выполнения",
+      "филиал",
+      "фио",
+      "email",
+      "доступ к ис",
+      "cell",
+      "тип сервера",
+      "операционная система",
+      "роль сервера",
+      "наименование компонента ис",
+      "действие с бд",
+      "наименование бд",
+      "субд",
+      "туз",
+      "источник"
+    ];
+    const defaultCreateCustomFields = new Set(createCustomFieldOrder);
+    const defaultCreateHiddenFields = new Set(["done", "estimated", "private"]);
+    const createIssueProfiles = [
+      {
+        match: ["developmentservice"],
+        customFields: ["подразделение", "пред срок завершения", "тип задачи", "информационная система", "модуль"],
+        hiddenFields: ["tracker", "assignee", "done", "due", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["dbotestservice", "dbo test service"],
+        customFields: ["ис для тестирования", "prefix"],
+        hiddenFields: ["done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["servicedesk", "service desk"],
+        customFields: ["подразделение", "категория", "позиция категории", "рабочее место", "модель оборудования", "prefix"],
+        hiddenFields: ["tracker", "done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["incidentmanagement", "incident management"],
+        customFields: ["подразделение", "информационная система", "модуль", "среда", "источник запроса"],
+        hiddenFields: ["tracker", "assignee", "priority", "done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["useraccessservice", "user access service"],
+        customFields: ["подразделение", "филиал", "фио", "email", "доступ к ис", "cell", "prefix"],
+        hiddenFields: ["done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["backupservice", "backup service"],
+        customFields: ["подразделение", "информационная система", "тип сервера", "операционная система", "роль сервера", "наименование компонента ис", "prefix"],
+        hiddenFields: ["done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["dbaservice", "dba service"],
+        customFields: ["подразделение", "информационная система", "среда", "действие с бд", "наименование бд", "субд", "туз", "источник", "prefix"],
+        hiddenFields: ["done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["networkservice", "network service"],
+        customFields: ["подразделение", "тип задачи", "информационная система", "модуль", "prefix"],
+        hiddenFields: ["done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["serversaddservice", "servers add service"],
+        customFields: ["prefix"],
+        hiddenFields: ["done", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["hr_nwp_setup", "hr nwp setup"],
+        customFields: ["подразделение", "категория", "позиция категории", "рабочее место", "prefix"],
+        hiddenFields: ["tracker", "assignee", "done", "due", "estimated", "private"],
+        strictCustomFields: true
+      },
+      {
+        match: ["антифрод"],
+        customFields: ["подразделение", "категория", "позиция категории", "рабочее место", "prefix"],
+        hiddenFields: ["tracker", "assignee", "done", "due", "estimated", "private"],
+        strictCustomFields: true
+      }
+    ];
+
+    redmineUrl.value = localStorage.getItem("redminePortalUrl") || defaultRedmineUrl;
+    redmineKey.value = localStorage.getItem("redminePortalKey") || defaultRedmineKey;
+    let portalSessionId = localStorage.getItem("redminePortalSessionId") || "";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function normalizeBaseUrl(value) {
+      return value.trim().replace(/\/+$/, "");
+    }
+
+    function setAuthenticated(user) {
+      if (user?.sessionId) {
+        portalSessionId = user.sessionId;
+        localStorage.setItem("redminePortalSessionId", portalSessionId);
+      }
+      document.body.classList.remove("auth-locked");
+      authStatus.textContent = "";
+      authPassword.value = "";
+      currentUser.textContent = user?.displayName || user?.user || "users";
+    }
+
+    function clearPortalSession() {
+      portalSessionId = "";
+      localStorage.removeItem("redminePortalSessionId");
+    }
+
+    function setLoggedOut(message = "", clearSession = true) {
+      if (clearSession) {
+        clearPortalSession();
+      }
+      document.body.classList.add("auth-locked");
+      authStatus.textContent = message;
+      authPassword.value = "";
+      setTimeout(() => authUsername.focus(), 50);
+    }
+
+    function sessionHeaders(extra = {}) {
+      return portalSessionId
+        ? { ...extra, "X-Portal-Session": portalSessionId }
+        : extra;
+    }
+
+    async function checkAuthSession() {
+      try {
+        const response = await fetch("/api/auth/session", {
+          credentials: "same-origin",
+          headers: sessionHeaders()
+        });
+        if (!response.ok) {
+          setLoggedOut("", false);
+          return false;
+        }
+        const session = await response.json();
+        setAuthenticated(session);
+        return true;
+      } catch (error) {
+        setLoggedOut("Не удалось проверить сессию Redmine.", false);
+        return false;
+      }
+    }
+
+    async function loginWithRedmine(event) {
+      event.preventDefault();
+      const username = authUsername.value.trim();
+      const password = authPassword.value;
+      const authRedmineUrl = normalizeBaseUrl(redmineUrl.value || defaultRedmineUrl);
+      if (!username || !password) {
+        authStatus.textContent = "Введите логин и пароль.";
+        return;
+      }
+
+      authSubmit.disabled = true;
+      authStatus.textContent = "Проверяю Redmine...";
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password, redmineUrl: authRedmineUrl })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.error || "Авторизация Redmine не выполнена.");
+        }
+        setAuthenticated(data);
+        if (redmineUrl.value && redmineKey.value) {
+          loadRedmineIssues();
+        }
+      } catch (error) {
+        setLoggedOut(error.message);
+      } finally {
+        authSubmit.disabled = false;
+      }
+    }
+
+    async function logout() {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: sessionHeaders()
+      }).catch(() => {});
+      setLoggedOut("Сессия завершена.");
+    }
+
+    function showView(viewName) {
+      const selected = views[viewName] ? viewName : "menu";
+      Object.entries(views).forEach(([name, element]) => {
+        if (element) {
+          element.hidden = name !== selected;
+        }
+      });
+
+      document.querySelectorAll(".nav button[data-view]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.view === (selected === "issue" ? "tickets" : selected));
+      });
+
+      const [title, subtitle] = viewMeta[selected];
+      pageTitle.textContent = title;
+      pageSubtitle.textContent = subtitle;
+    }
+
+    function getProxyOrigin() {
+      if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
+        return location.origin;
+      }
+      return "http://127.0.0.1:8787";
+    }
+
+    async function requestJson(url, apiKey) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        headers: sessionHeaders({
+          "Accept": "application/json",
+          "X-Redmine-API-Key": apiKey
+        })
+      });
+
+      if (!response.ok) {
+        let message = `HTTP ${response.status}`;
+        try {
+          const errorBody = await response.json();
+          message = errorBody.error || message;
+        } catch (_) {
+          message = response.statusText || message;
+        }
+        if (response.status === 401) {
+          setLoggedOut(message, false);
+        }
+        throw new Error(message);
+      }
+
+      return response.json();
+    }
+
+    async function requestJsonPost(url, apiKey, payload) {
+      const response = await fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: sessionHeaders({
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "X-Redmine-API-Key": apiKey
+        }),
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        let message = `HTTP ${response.status}`;
+        try {
+          const errorBody = await response.json();
+          if (Array.isArray(errorBody.errors)) {
+            message = errorBody.errors.join("; ");
+          } else {
+            message = errorBody.error || message;
+          }
+        } catch (_) {
+          message = response.statusText || message;
+        }
+        if (response.status === 401) {
+          setLoggedOut(message, false);
+        }
+        throw new Error(message);
+      }
+
+      return response.json();
+    }
+
+    async function uploadRedmineFile(baseUrl, apiKey, file) {
+      const params = new URLSearchParams({
+        base_url: baseUrl,
+        filename: file.name
+      });
+      const response = await fetch(`${getProxyOrigin()}/api/redmine/uploads?${params}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: sessionHeaders({
+          "Accept": "application/json",
+          "Content-Type": "application/octet-stream",
+          "X-Redmine-API-Key": apiKey
+        }),
+        body: await file.arrayBuffer()
+      });
+
+      if (!response.ok) {
+        let message = `HTTP ${response.status}`;
+        try {
+          const errorBody = await response.json();
+          message = errorBody.error || message;
+        } catch (_) {
+          message = response.statusText || message;
+        }
+        if (response.status === 401) {
+          setLoggedOut(message, false);
+        }
+        throw new Error(message);
+      }
+
+      const data = await response.json();
+      const upload = data.upload || {};
+      if (!upload.token) {
+        throw new Error(`Redmine не вернул токен для файла ${file.name}`);
+      }
+      return {
+        token: upload.token,
+        filename: file.name,
+        content_type: file.type || "application/octet-stream"
+      };
+    }
+
+    function mapStatus(statusName) {
+      const name = String(statusName || "").toLowerCase();
+      if (name.includes("закры") || name.includes("выполн") || name.includes("closed") || name.includes("resolved") || name.includes("done")) {
+        return "done";
+      }
+      if (name.includes("работ") || name.includes("progress") || name.includes("assigned")) {
+        return "work";
+      }
+      return "open";
+    }
+
+    function mapIssue(issue, baseUrl) {
+      const status = mapStatus(issue.status?.name);
+      const doneRatio = Number(issue.done_ratio || 0);
+      return {
+        id: issue.id,
+        title: issue.subject || "Без темы",
+        meta: issue.updated_on ? `Обновлено ${new Date(issue.updated_on).toLocaleString("ru-RU")}` : "Нет даты обновления",
+        status,
+        statusText: issue.status?.name || "Новая",
+        project: issue.project?.name || "Без проекта",
+        assignee: issue.assigned_to?.name || "Не назначен",
+        priority: issue.priority?.name || "Обычный",
+        sla: issue.due_date ? `до ${new Date(issue.due_date).toLocaleDateString("ru-RU")}` : "без срока",
+        author: issue.author?.name || "Не указан",
+        description: issue.description || "Описание отсутствует",
+        progress: doneRatio,
+        comment: issue.tracker?.name ? `Тип: ${issue.tracker.name}` : "Комментарии загрузятся при открытии полной карточки.",
+        redmineUrl: `${baseUrl}/issues/${issue.id}`
+      };
+    }
+
+    function getCustomField(issue, name) {
+      const field = (issue.custom_fields || []).find((item) => item.name === name);
+      if (!field) {
+        return "";
+      }
+      if (Array.isArray(field.value)) {
+        return field.value.join(", ");
+      }
+      return field.value || "";
+    }
+
+    function formatDate(value) {
+      return value ? new Date(value).toLocaleDateString("ru-RU") : "";
+    }
+
+    function formatDateTime(value) {
+      return value ? new Date(value).toLocaleString("ru-RU") : "";
+    }
+
+    async function loadRedmineIssue(issueId) {
+      const baseUrl = normalizeBaseUrl(redmineUrl.value);
+      const apiKey = redmineKey.value.trim();
+      const params = new URLSearchParams({
+        include: "journals,attachments,relations,children"
+      });
+      params.set("base_url", baseUrl);
+      return requestJson(`${getProxyOrigin()}/api/redmine/issue/${issueId}?${params}`, apiKey);
+    }
+
+    function updateProjectFilter() {
+      const current = projectFilter.value;
+      const projects = [...new Set(tickets.map((ticket) => ticket.project).filter(Boolean))].sort();
+      if (current && !projects.includes(current)) {
+        projects.unshift(current);
+      }
+      projectFilter.innerHTML = `<option value="">Все проекты</option>${projects.map((project) => (
+        `<option ${project === current ? "selected" : ""}>${escapeHtml(project)}</option>`
+      )).join("")}`;
+    }
+
+    function updateMetrics() {
+      const metricValues = document.querySelectorAll(".metric strong");
+      const openCount = tickets.filter((ticket) => ticket.status !== "done").length;
+      const workCount = tickets.filter((ticket) => ticket.status === "work").length;
+      const riskCount = tickets.filter((ticket) => ticket.status === "risk").length;
+      const doneCount = tickets.filter((ticket) => ticket.status === "done").length;
+      [openCount, workCount, riskCount, doneCount].forEach((value, index) => {
+        if (metricValues[index]) {
+          metricValues[index].textContent = value;
+        }
+      });
+      updateMenuStatus();
+    }
+
+    function updateMenuStatus() {
+      if (menuRedmineStatus) {
+        menuRedmineStatus.textContent = redmineUrl.value ? "Подключено" : "Не задано";
+      }
+      if (menuTicketCount) {
+        menuTicketCount.textContent = String(tickets.length);
+      }
+      if (menuProjectCount) {
+        menuProjectCount.textContent = String(getProjectSummaryCount());
+      }
+    }
+
+    function getProjectSummaryCount() {
+      const names = new Set(tickets.map((ticket) => ticket.project).filter(Boolean));
+      redmineProjects.forEach((project) => names.add(project.name));
+      return names.size;
+    }
+
+    function buildProjectTree() {
+      const byId = new Map();
+      const byName = new Map();
+
+      redmineProjects.forEach((project) => {
+        const item = {
+          id: project.id,
+          name: project.name || "Без названия",
+          identifier: project.identifier || "",
+          description: project.description || "",
+          parentId: project.parent?.id || null,
+          children: [],
+          total: 0,
+          open: 0,
+          risk: 0
+        };
+        byId.set(item.id, item);
+        byName.set(item.name, item);
+      });
+
+      tickets.forEach((ticket) => {
+        const name = ticket.project || "Без проекта";
+        if (!byName.has(name)) {
+          const item = {
+            id: null,
+            name,
+            identifier: "",
+            description: "",
+            parentId: null,
+            children: [],
+            total: 0,
+            open: 0,
+            risk: 0
+          };
+          byName.set(name, item);
+        }
+
+        const project = byName.get(name);
+        project.total += 1;
+        if (ticket.status !== "done") {
+          project.open += 1;
+        }
+        if (ticket.status === "risk" || String(ticket.priority).toLowerCase().includes("крит")) {
+          project.risk += 1;
+        }
+      });
+
+      const roots = [];
+      byName.forEach((project) => {
+        const parent = project.parentId ? byId.get(project.parentId) : null;
+        if (parent && parent !== project) {
+          parent.children.push(project);
+        } else {
+          roots.push(project);
+        }
+      });
+
+      roots.forEach((project) => {
+        project.children.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+        project.children.forEach((child) => {
+          project.total += child.total;
+          project.open += child.open;
+          project.risk += child.risk;
+        });
+      });
+      return roots.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    }
+
+    function getProjectRef(project) {
+      return project.identifier || project.id || project.name;
+    }
+
+    function getProjectInitial(name) {
+      return String(name || "P").trim().slice(0, 1).toUpperCase() || "P";
+    }
+
+    function renderProjectStats(project) {
+      return `
+        <span class="project-stat-row">
+          <span>${project.total} заявок</span>
+          <span class="open">${project.open} открыто</span>
+          ${project.children?.length ? `<span>${project.children.length} сервисов</span>` : ""}
+          ${project.risk ? `<span class="risk">${project.risk} риск</span>` : ""}
+        </span>
+      `;
+    }
+
+    function renderProjects() {
+      const query = projectSearch.value.trim().toLowerCase();
+      const sort = projectSort.value;
+      let projects = buildProjectTree().map((project) => {
+        const children = project.children.filter((child) => {
+          return !query || `${child.name} ${child.identifier} ${child.description}`.toLowerCase().includes(query);
+        });
+        const matchesRoot = !query || `${project.name} ${project.identifier} ${project.description}`.toLowerCase().includes(query);
+        return { ...project, children: matchesRoot ? project.children : children };
+      }).filter((project) => {
+        return project.children.length || !query || `${project.name} ${project.identifier} ${project.description}`.toLowerCase().includes(query);
+      });
+
+      projects.sort((a, b) => {
+        if (sort === "name") {
+          return a.name.localeCompare(b.name, "ru");
+        }
+        if (sort === "total") {
+          return b.total - a.total || a.name.localeCompare(b.name, "ru");
+        }
+        return b.open - a.open || b.risk - a.risk || a.name.localeCompare(b.name, "ru");
+      });
+
+      if (!projects.length) {
+        projectGrid.innerHTML = `
+          <div class="placeholder-panel">
+            <h2>Проекты не найдены</h2>
+            <p>Сначала загрузите заявки из Redmine. Если заявки уже загружены, проверьте поиск по проектам.</p>
+            <button class="primary" data-view="tickets" type="button">Открыть заявки</button>
+          </div>
+        `;
+        projectGrid.querySelectorAll("[data-view]").forEach((button) => {
+          button.addEventListener("click", () => showView(button.dataset.view));
+        });
+        return;
+      }
+
+      projectGrid.innerHTML = projects.map((project) => {
+        const projectKey = getProjectRef(project);
+        const projectRef = getProjectRef(project);
+        const isExpanded = Boolean(query) || !collapsedProjects.has(String(projectKey));
+        return `
+        <article class="project-card">
+          <button class="project-header" type="button" data-toggle-project="${escapeHtml(projectKey)}" aria-expanded="${isExpanded ? "true" : "false"}">
+            <span class="project-icon">${escapeHtml(getProjectInitial(project.name))}</span>
+            <span class="project-header-main">
+              <h3>${escapeHtml(project.name)}</h3>
+              ${project.description ? `<span class="project-description">${escapeHtml(project.description)}</span>` : ""}
+              ${renderProjectStats(project)}
+            </span>
+            <span class="project-chevron">${isExpanded ? "−" : "+"}</span>
+          </button>
+          ${isExpanded && project.children.length ? `
+            <div class="project-children">
+              <div class="project-child">
+                <div class="project-child-info">
+                  <button class="project-child-title" type="button" data-project="${escapeHtml(project.name)}" data-project-id="${escapeHtml(projectRef)}" data-has-children="true">Все заявки ${escapeHtml(project.name)}</button>
+                  <span class="project-count">включая дочерние сервисы</span>
+                </div>
+                <div class="project-child-actions">
+                  <button class="small-action" type="button" data-project="${escapeHtml(project.name)}" data-project-id="${escapeHtml(projectRef)}" data-has-children="true">Открыть</button>
+                  <button class="small-action red" type="button" data-create-project="${escapeHtml(project.name)}" data-project-id="${escapeHtml(projectRef)}">Создать</button>
+                </div>
+              </div>
+              ${project.children.map((child) => `
+                <div class="project-child">
+                  <div class="project-child-info">
+                    <button class="project-child-title" type="button" data-project="${escapeHtml(child.name)}" data-project-id="${escapeHtml(getProjectRef(child))}" data-has-children="false">${escapeHtml(child.name)}</button>
+                    ${child.description ? `<p>${escapeHtml(child.description)}</p>` : ""}
+                    ${renderProjectStats(child)}
+                  </div>
+                  <div class="project-child-actions">
+                    <button class="small-action" type="button" data-project="${escapeHtml(child.name)}" data-project-id="${escapeHtml(getProjectRef(child))}" data-has-children="false">Открыть</button>
+                    <button class="small-action red" type="button" data-create-project="${escapeHtml(child.name)}" data-project-id="${escapeHtml(getProjectRef(child))}">Создать</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : isExpanded ? `
+            <div class="project-child-actions single">
+              <button class="small-action" type="button" data-project="${escapeHtml(project.name)}" data-project-id="${escapeHtml(projectRef)}" data-has-children="false">Показать заявки</button>
+              <button class="small-action red" type="button" data-create-project="${escapeHtml(project.name)}" data-project-id="${escapeHtml(projectRef)}">Создать заявку</button>
+            </div>
+          ` : ""}
+        </article>
+      `;
+      }).join("");
+
+    }
+
+    function openProjectTickets(projectName, projectId, includeSubprojects = false) {
+      const baseUrl = normalizeBaseUrl(redmineUrl.value);
+      const apiKey = redmineKey.value.trim();
+      projectFilter.value = projectName;
+      projectFilter.dataset.locked = "true";
+      showView("tickets");
+
+      if (baseUrl && apiKey && projectId) {
+        loadRedmineIssues({
+          projectId,
+          projectName,
+          includeSubprojects,
+          message: `Загружаю заявки проекта ${projectName}...`
+        });
+      } else {
+        renderRows();
+        renderDetails();
+      }
+    }
+
+    function fillSelect(select, items, placeholder = "По умолчанию Redmine") {
+      select.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>${items.map((item) => (
+        `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`
+      )).join("")}`;
+    }
+
+    function getUserFromMembership(membership) {
+      const principal = membership.user || membership.group;
+      if (!principal) {
+        return null;
+      }
+      return {
+        id: principal.id,
+        name: principal.name || principal.login || `#${principal.id}`
+      };
+    }
+
+    function uniqueById(items) {
+      const seen = new Set();
+      return items.filter((item) => {
+        if (!item?.id || seen.has(item.id)) {
+          return false;
+        }
+        seen.add(item.id);
+        return true;
+      });
+    }
+
+    async function loadCreateIssueMetadata(baseUrl, apiKey, projectId) {
+      const proxyBase = getProxyOrigin();
+      const baseParams = new URLSearchParams({ base_url: baseUrl });
+      const projectParams = new URLSearchParams({
+        base_url: baseUrl,
+        include: "trackers,issue_categories,enabled_modules,issue_custom_fields"
+      });
+      const [projectData, statusesData, prioritiesData, membershipsData, customFieldsData] = await Promise.all([
+        requestJson(`${proxyBase}/api/redmine/project/${encodeURIComponent(projectId)}?${projectParams}`, apiKey).catch(() => ({})),
+        requestJson(`${proxyBase}/api/redmine/issue_statuses?${baseParams}`, apiKey).catch(() => ({})),
+        requestJson(`${proxyBase}/api/redmine/issue_priorities?${baseParams}`, apiKey).catch(() => ({})),
+        requestJson(`${proxyBase}/api/redmine/project/${encodeURIComponent(projectId)}/memberships?${baseParams}`, apiKey).catch(() => ({})),
+        requestJson(`${proxyBase}/api/redmine/custom_fields?${baseParams}`, apiKey).catch(() => ({}))
+      ]);
+
+      const project = projectData.project || {};
+      const projectFieldIds = new Set((project.issue_custom_fields || project.custom_fields || []).map((field) => field.id));
+      const issueFields = (customFieldsData.custom_fields || []).filter((field) => {
+        return field.customized_type === "issue" && (!projectFieldIds.size || projectFieldIds.has(field.id));
+      });
+      const projectInlineFields = (project.issue_custom_fields || project.custom_fields || []).filter((field) => {
+        return !field.customized_type || field.customized_type === "issue";
+      });
+      const fieldMap = new Map();
+      [...projectInlineFields, ...issueFields].forEach((field) => fieldMap.set(field.id, field));
+
+      return {
+        trackers: project.trackers || [],
+        statuses: statusesData.issue_statuses || [],
+        priorities: prioritiesData.issue_priorities || [],
+        memberships: uniqueById((membershipsData.memberships || []).map(getUserFromMembership).filter(Boolean)),
+        customFields: [...fieldMap.values()]
+      };
+    }
+
+    function getSelectedTrackerId() {
+      return createTracker.value ? Number(createTracker.value) : null;
+    }
+
+    function customFieldAppliesToTracker(field, trackerId) {
+      if (!trackerId || !Array.isArray(field.trackers) || field.trackers.length === 0) {
+        return true;
+      }
+      return field.trackers.some((tracker) => Number(tracker.id) === trackerId);
+    }
+
+    function customFieldPossibleValues(field) {
+      const values = field.possible_values || [];
+      return values.map((value) => {
+        if (typeof value === "object") {
+          return {
+            value: value.value ?? value.name ?? value.id ?? "",
+            label: value.label ?? value.name ?? value.value ?? value.id ?? ""
+          };
+        }
+        return { value, label: value };
+      }).filter((item) => item.value !== "");
+    }
+
+    function normalizeCreateFieldName(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/[^a-zа-я0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function getCreateProfileText() {
+      return normalizeCreateFieldName([
+        createIssueContext?.projectName,
+        createIssueContext?.projectId,
+        createProjectName.value
+      ].filter(Boolean).join(" "));
+    }
+
+    function getCreateFieldProfile() {
+      const text = getCreateProfileText();
+      return createIssueProfiles.find((profile) => {
+        return profile.match.some((item) => text.includes(normalizeCreateFieldName(item)));
+      }) || null;
+    }
+
+    function setCreateFieldHidden(field, hidden) {
+      field?.classList.toggle("is-hidden", Boolean(hidden));
+    }
+
+    function isCreateFieldVisible(field) {
+      return !field?.classList.contains("is-hidden");
+    }
+
+    function applyCreateFieldVisibility() {
+      const profile = getCreateFieldProfile();
+      const hiddenFields = new Set([...(profile?.hiddenFields || []), ...defaultCreateHiddenFields]);
+      const shouldHideTracker = hiddenFields.has("tracker") || createIssueMeta.trackers.length <= 1;
+      setCreateFieldHidden(createTrackerField, shouldHideTracker);
+      setCreateFieldHidden(createAssigneeField, hiddenFields.has("assignee"));
+      setCreateFieldHidden(createDoneRatioField, hiddenFields.has("done"));
+      setCreateFieldHidden(createDueDateField, hiddenFields.has("due"));
+      setCreateFieldHidden(createEstimatedHoursField, hiddenFields.has("estimated"));
+      setCreateFieldHidden(createPrivateField, hiddenFields.has("private"));
+      setCreateFieldHidden(createPriorityField, hiddenFields.has("priority"));
+      [createStatusField, createStartDateField].forEach((field) => setCreateFieldHidden(field, false));
+    }
+
+    function getVisibleCreateCustomFields(fields) {
+      const profile = getCreateFieldProfile();
+      const profileFields = new Set((profile?.customFields || []).map(normalizeCreateFieldName));
+      const hasProfileFields = profileFields.size > 0;
+      const visibleFields = hasProfileFields ? profileFields : defaultCreateCustomFields;
+      const strict = Boolean(profile?.strictCustomFields);
+      const order = hasProfileFields ? profile.customFields.map(normalizeCreateFieldName) : createCustomFieldOrder;
+      const orderIndex = (field) => {
+        const index = order.indexOf(normalizeCreateFieldName(field.name));
+        return index === -1 ? order.length + 1 : index;
+      };
+      return fields
+        .filter((field) => {
+          const name = normalizeCreateFieldName(field.name);
+          if (visibleFields.has(name)) {
+            return true;
+          }
+          return !strict && Boolean(field.is_required);
+        })
+        .sort((left, right) => {
+          const indexDiff = orderIndex(left) - orderIndex(right);
+          if (indexDiff !== 0) {
+            return indexDiff;
+          }
+          return String(left.name || "").localeCompare(String(right.name || ""), "ru");
+        });
+    }
+
+    function renderCreateCustomFields() {
+      const trackerId = getSelectedTrackerId();
+      const fields = getVisibleCreateCustomFields(
+        createIssueMeta.customFields.filter((field) => customFieldAppliesToTracker(field, trackerId))
+      );
+      createCustomFieldsTitle.hidden = true;
+      if (!fields.length) {
+        createCustomFields.innerHTML = "";
+        return;
+      }
+
+      createCustomFields.innerHTML = fields.map((field) => {
+        const id = `customField${field.id}`;
+        const required = field.is_required ? " required" : "";
+        const requiredMark = field.is_required ? " *" : "";
+        const values = customFieldPossibleValues(field);
+        const full = field.field_format === "text" ? " full compact" : "";
+        let control = "";
+        if (field.field_format === "bool") {
+          control = `<label class="create-inline"><input type="checkbox" id="${id}" data-custom-field-id="${escapeHtml(field.id)}" data-custom-field-format="bool"> Да</label>`;
+        } else if (values.length) {
+          control = `<select id="${id}" data-custom-field-id="${escapeHtml(field.id)}"${required}><option value="">--- Выберите ---</option>${values.map((item) => (
+            `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`
+          )).join("")}</select>`;
+        } else if (field.field_format === "date") {
+          control = `<input id="${id}" type="date" data-custom-field-id="${escapeHtml(field.id)}"${required}>`;
+        } else if (field.field_format === "int" || field.field_format === "float") {
+          control = `<input id="${id}" type="number" step="${field.field_format === "float" ? "0.01" : "1"}" data-custom-field-id="${escapeHtml(field.id)}"${required}>`;
+        } else if (field.field_format === "text") {
+          control = `<textarea id="${id}" data-custom-field-id="${escapeHtml(field.id)}"${required}></textarea>`;
+        } else {
+          control = `<input id="${id}" data-custom-field-id="${escapeHtml(field.id)}"${required}>`;
+        }
+        return `<div class="create-field${full}"><label for="${id}">${escapeHtml(field.name)}${requiredMark}</label>${control}</div>`;
+      }).join("");
+    }
+
+    async function openCreateIssue(projectName, projectId) {
+      const baseUrl = normalizeBaseUrl(redmineUrl.value);
+      const apiKey = redmineKey.value.trim();
+      if (!baseUrl || !apiKey || !projectId) {
+        showView("projects");
+        return;
+      }
+      const target = `${baseUrl}/projects/${encodeURIComponent(projectId)}/issues/new`;
+      createIssueContext = { baseUrl, apiKey, projectId, projectName, target };
+      createProjectName.value = projectName || projectId;
+      createSubject.value = "";
+      createDescription.value = "";
+      createStartDate.value = "";
+      createDueDate.value = "";
+      createEstimatedHours.value = "";
+      createDoneRatio.value = "";
+      createPrivate.checked = false;
+      createFiles.value = "";
+      createTracker.innerHTML = `<option value="">Загружаю трекеры...</option>`;
+      fillSelect(createStatus, [], "Загружаю статусы...");
+      fillSelect(createPriority, [], "Загружаю приоритеты...");
+      fillSelect(createAssignee, [], "Загружаю исполнителей...");
+      createCustomFieldsTitle.hidden = true;
+      createCustomFields.innerHTML = "";
+      createIssueStatus.textContent = "";
+      createIssueStatus.className = "create-status";
+      createIssueOpenRedmineButton.onclick = () => window.open(target, "_blank");
+      applyCreateFieldVisibility();
+      showView("createIssue");
+      pageTitle.textContent = `Создание заявки`;
+      pageSubtitle.textContent = projectName ? `Проект: ${projectName}` : "Форма Redmine внутри портала";
+
+      try {
+        createIssueMeta = await loadCreateIssueMetadata(baseUrl, apiKey, projectId);
+        createTracker.innerHTML = createIssueMeta.trackers.length
+          ? createIssueMeta.trackers.map((tracker) => `<option value="${escapeHtml(tracker.id)}">${escapeHtml(tracker.name)}</option>`).join("")
+          : `<option value="">По умолчанию Redmine</option>`;
+        fillSelect(createStatus, createIssueMeta.statuses);
+        fillSelect(createPriority, createIssueMeta.priorities);
+        fillSelect(createAssignee, createIssueMeta.memberships, "Не назначать");
+        applyCreateFieldVisibility();
+        renderCreateCustomFields();
+      } catch (error) {
+        createTracker.innerHTML = `<option value="">По умолчанию Redmine</option>`;
+        fillSelect(createStatus, []);
+        fillSelect(createPriority, []);
+        fillSelect(createAssignee, [], "Не назначать");
+        applyCreateFieldVisibility();
+        createIssueStatus.textContent = `Не удалось подтянуть поля Redmine: ${error.message}`;
+        createIssueStatus.className = "create-status error";
+      }
+      createSubject.focus();
+    }
+
+    async function loadRedmineProjects(baseUrl, apiKey) {
+      const params = new URLSearchParams({ limit: "100" });
+      try {
+        params.set("base_url", baseUrl);
+        const data = await requestJson(`${getProxyOrigin()}/api/redmine/projects?${params}`, apiKey);
+        redmineProjects = data.projects || [];
+      } catch (_) {
+        redmineProjects = [];
+      }
+      updateMenuStatus();
+      renderProjects();
+    }
+
+    async function loadRedmineIssues(options = {}) {
+      const baseUrl = normalizeBaseUrl(redmineUrl.value);
+      const apiKey = redmineKey.value.trim();
+
+      if (!baseUrl || !apiKey) {
+        connectionStatus.textContent = "Введите URL Redmine и API key.";
+        connectionStatus.className = "connection-status error";
+        return;
+      }
+
+      localStorage.setItem("redminePortalUrl", baseUrl);
+      localStorage.setItem("redminePortalKey", apiKey);
+      connectionStatus.textContent = options.message || "Загружаю заявки из Redmine...";
+      connectionStatus.className = "connection-status";
+
+      try {
+        const params = new URLSearchParams({
+          status_id: options.statusId || "*",
+          limit: "100",
+          sort: "updated_on:desc"
+        });
+        if (options.projectId) {
+          params.set("project_id", options.projectId);
+        }
+        if (options.includeSubprojects) {
+          params.set("subproject_id", "*");
+        }
+
+        params.set("base_url", baseUrl);
+        const data = await requestJson(`${getProxyOrigin()}/api/redmine/issues?${params}`, apiKey);
+        const source = "через локальный прокси";
+
+        tickets = (data.issues || []).map((issue) => mapIssue(issue, baseUrl));
+        selectedId = tickets[0]?.id;
+        updateProjectFilter();
+        if (options.projectName) {
+          projectFilter.value = options.projectName;
+          projectFilter.dataset.locked = "true";
+        } else {
+          projectFilter.dataset.locked = "false";
+        }
+        updateMetrics();
+        renderProjects();
+        if (!options.projectId) {
+          loadRedmineProjects(baseUrl, apiKey);
+        }
+        renderRows();
+        renderDetails();
+
+        const loaded = tickets.length;
+        connectionStatus.textContent = options.projectName
+          ? `Готово: загружено ${loaded} заявок проекта ${options.projectName} ${source}.`
+          : `Готово: загружено ${loaded} заявок ${source}.`;
+        connectionStatus.className = "connection-status ok";
+      } catch (error) {
+        connectionStatus.textContent = `Не удалось загрузить данные: ${error.message}. Проверьте URL, API key и что локальный прокси запущен на 127.0.0.1:8787.`;
+        connectionStatus.className = "connection-status error";
+      }
+    }
+
+    function renderRows() {
+      const query = search.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      const project = projectFilter.dataset.locked === "true" ? "" : projectFilter.value;
+      const visible = tickets.filter((ticket) => {
+        const matchesSearch = !query || `${ticket.id} ${ticket.title} ${ticket.project}`.toLowerCase().includes(query);
+        const matchesStatus = !status || ticket.status === status;
+        const matchesProject = !project || ticket.project === project;
+        return matchesSearch && matchesStatus && matchesProject;
+      });
+
+      if (!visible.some((ticket) => ticket.id === selectedId)) {
+        selectedId = visible[0]?.id;
+      }
+
+      if (!visible.length) {
+        rows.innerHTML = `
+          <tr>
+            <td colspan="6">
+              <div class="ticket-title">Заявки не найдены</div>
+              <div class="ticket-meta">Измените фильтры или загрузите данные из Redmine.</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const grouped = visible.reduce((acc, ticket) => {
+        const projectName = ticket.project || "Без проекта";
+        if (!acc.has(projectName)) {
+          acc.set(projectName, []);
+        }
+        acc.get(projectName).push(ticket);
+        return acc;
+      }, new Map());
+
+      rows.innerHTML = [...grouped.entries()]
+        .sort(([left], [right]) => left.localeCompare(right, "ru"))
+        .map(([projectName, projectTickets]) => {
+          const openCount = projectTickets.filter((ticket) => ticket.status !== "done").length;
+          const closedCount = projectTickets.length - openCount;
+          const projectHeader = `
+            <tr class="project-group-row">
+              <td class="project-group-cell" colspan="6">
+                <div class="project-group-title">
+                  <strong>${escapeHtml(projectName)}</strong>
+                  <span>${projectTickets.length} заявок · ${openCount} открыто · ${closedCount} закрыто</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          const ticketRows = projectTickets.map((ticket) => `
+            <tr class="${ticket.id === selectedId ? "selected" : ""}" data-id="${ticket.id}">
+              <td>
+                <div class="ticket-title">#${escapeHtml(ticket.id)} ${escapeHtml(ticket.title)}</div>
+                <div class="ticket-meta">${escapeHtml(ticket.meta)}</div>
+              </td>
+              <td><span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.statusText)}</span></td>
+              <td>${escapeHtml(ticket.project)}</td>
+              <td>${escapeHtml(ticket.assignee)}</td>
+              <td class="priority">${escapeHtml(ticket.priority)}</td>
+              <td>${escapeHtml(ticket.sla)}</td>
+            </tr>
+          `).join("");
+          return projectHeader + ticketRows;
+        }).join("");
+
+      rows.querySelectorAll("tr[data-id]").forEach((row) => {
+        row.addEventListener("click", () => {
+          selectedId = Number(row.dataset.id);
+          if (selectedId) {
+            openIssue(selectedId);
+          }
+        });
+      });
+    }
+
+    function renderDetails() {
+      const ticket = tickets.find((item) => item.id === selectedId) || tickets[0];
+      if (!ticket) {
+        details.innerHTML = `
+          <div class="details-head">
+            <span>КАРТОЧКА ЗАЯВКИ</span>
+            <h2>Нет выбранной заявки</h2>
+          </div>
+          <div class="details-body">
+            <div class="field">
+              <span>Данные</span>
+              <p>Загрузите заявки из Redmine или сбросьте фильтры.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      details.innerHTML = `
+        <div class="details-head">
+          <span>ЗАЯВКА #${escapeHtml(ticket.id)}</span>
+          <h2>${escapeHtml(ticket.title)}</h2>
+          <span class="badge ${escapeHtml(ticket.status)}">${escapeHtml(ticket.statusText)}</span>
+        </div>
+        <div class="details-body">
+          <div class="field">
+            <span>Описание</span>
+            <p>${escapeHtml(ticket.description)}</p>
+          </div>
+          <div class="field">
+            <span>Заявитель</span>
+            <strong>${escapeHtml(ticket.author)}</strong>
+          </div>
+          <div class="field">
+            <span>Исполнитель</span>
+            <strong>${escapeHtml(ticket.assignee)}</strong>
+          </div>
+          <div class="field">
+            <span>Готовность</span>
+            <div class="progress"><div style="width: ${Number(ticket.progress) || 0}%"></div></div>
+          </div>
+          <div class="field">
+            <span>Последний комментарий</span>
+            <div class="comments">
+              <div class="comment">${escapeHtml(ticket.comment)}</div>
+            </div>
+          </div>
+          <button class="primary" onclick="openIssue(${Number(ticket.id)})">Открыть карточку</button>
+          <button class="menu-button" onclick="window.open('${escapeHtml(ticket.redmineUrl || "#")}', '_blank')">Открыть в Redmine</button>
+        </div>
+      `;
+    }
+
+    function renderIssuePage(issueData, fallbackTicket) {
+      const issue = issueData?.issue || null;
+      const ticket = fallbackTicket || (issue ? mapIssue(issue, normalizeBaseUrl(redmineUrl.value)) : null);
+      if (!ticket && !issue) {
+        issueShell.innerHTML = `
+          <div class="issue-main">
+            <div class="issue-title-row">
+              <h2>Заявка не найдена</h2>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const baseUrl = normalizeBaseUrl(redmineUrl.value);
+      const fullTicket = issue ? mapIssue(issue, baseUrl) : ticket;
+      const customFields = issue?.custom_fields || [];
+      const children = issue?.children || [];
+      const journals = (issue?.journals || []).filter((journal) => journal.notes || (journal.details || []).length);
+      const equipmentModel = getCustomField(issue || {}, "Модель оборудования");
+      const prefix = getCustomField(issue || {}, "PREFIX");
+
+      issueOpenRedmineButton.onclick = () => window.open(fullTicket.redmineUrl, "_blank");
+      issueShell.innerHTML = `
+        <div class="issue-main">
+          <div class="issue-title-row">
+            <div>
+              <h2>${escapeHtml(issue?.tracker?.name || "Заявка")} #${escapeHtml(fullTicket.id)} ${escapeHtml(fullTicket.title)}</h2>
+              <div class="issue-meta">
+                Добавил(а) ${escapeHtml(issue?.author?.name || fullTicket.author)}
+                ${issue?.created_on ? `[${escapeHtml(formatDateTime(issue.created_on))}]` : ""}
+                ${issue?.updated_on ? `, обновлено [${escapeHtml(formatDateTime(issue.updated_on))}]` : ""}
+              </div>
+            </div>
+            <span class="badge ${escapeHtml(fullTicket.status)}">${escapeHtml(fullTicket.statusText)}</span>
+          </div>
+
+          <div class="issue-summary">
+            <div class="summary-card status">
+              <span>Статус</span>
+              <strong>${escapeHtml(issue?.status?.name || fullTicket.statusText)}</strong>
+            </div>
+            <div class="summary-card priority">
+              <span>Приоритет</span>
+              <strong>${escapeHtml(issue?.priority?.name || fullTicket.priority)}</strong>
+            </div>
+            <div class="summary-card">
+              <span>Назначена</span>
+              <strong>${escapeHtml(issue?.assigned_to?.name || fullTicket.assignee)}</strong>
+            </div>
+          </div>
+
+          <div class="issue-fields">
+            <div class="issue-field"><span>Дата начала:</span><span>${escapeHtml(formatDate(issue?.start_date))}</span></div>
+            <div class="issue-field"><span>Срок завершения:</span><span>${escapeHtml(formatDate(issue?.due_date))}</span></div>
+            <div class="issue-field"><span>Готовность:</span><span><div class="progress"><div style="width:${Number(issue?.done_ratio ?? fullTicket.progress) || 0}%"></div></div> ${Number(issue?.done_ratio ?? fullTicket.progress) || 0}%</span></div>
+            <div class="issue-field"><span>Проект:</span><span>${escapeHtml(issue?.project?.name || fullTicket.project)}</span></div>
+            <div class="issue-field"><span>Оценка времени:</span><span>${escapeHtml(issue?.estimated_hours || "")}</span></div>
+            ${equipmentModel ? `<div class="issue-field"><span>Модель оборудования:</span><span>${escapeHtml(equipmentModel)}</span></div>` : ""}
+            ${prefix ? `<div class="issue-field"><span>PREFIX:</span><span>${escapeHtml(prefix)}</span></div>` : ""}
+            ${customFields.filter((field) => field.value && field.name !== "Модель оборудования" && field.name !== "PREFIX").slice(0, 6).map((field) => `
+              <div class="issue-field"><span>${escapeHtml(field.name)}:</span><span>${escapeHtml(Array.isArray(field.value) ? field.value.join(", ") : field.value)}</span></div>
+            `).join("")}
+          </div>
+
+          <div class="issue-section">
+            <h3>Описание</h3>
+            <div class="issue-description">${escapeHtml(issue?.description || fullTicket.description || "Описание отсутствует")}</div>
+          </div>
+
+          <div class="issue-section">
+            <h3>Подзадачи</h3>
+            <div class="children-list">
+              ${children.length ? children.map((child) => `
+                <button class="child-issue" type="button" data-issue-id="${escapeHtml(child.id)}">
+                  <span>#${escapeHtml(child.id)} ${escapeHtml(child.subject || "Без темы")}</span>
+                  <span>${escapeHtml(child.status?.name || "")}</span>
+                </button>
+              `).join("") : `<span class="ticket-meta">Подзадач нет</span>`}
+            </div>
+          </div>
+
+          <div class="issue-section">
+            <h3>Связанные задачи</h3>
+            <span class="ticket-meta">${issue?.relations?.length ? `${issue.relations.length} связей` : "Связанных задач нет"}</span>
+          </div>
+        </div>
+
+        <div class="issue-tabs">
+          <button class="issue-tab active" type="button">История</button>
+          <button class="issue-tab" type="button">Изменения свойств</button>
+        </div>
+        <div class="issue-history">
+          ${journals.length ? journals.slice().reverse().map((journal) => `
+            <div class="journal">
+              <strong>${escapeHtml(journal.user?.name || "Пользователь")} ${escapeHtml(formatDateTime(journal.created_on))}</strong>
+              ${journal.notes ? `<p>${escapeHtml(journal.notes)}</p>` : ""}
+              ${(journal.details || []).map((detail) => `<span class="ticket-meta">${escapeHtml(detail.name || "")}: ${escapeHtml(detail.old_value || "")} → ${escapeHtml(detail.new_value || "")}</span>`).join("")}
+            </div>
+          `).join("") : `<span class="ticket-meta">История пока не загружена или отсутствует</span>`}
+        </div>
+      `;
+
+      issueShell.querySelectorAll("[data-issue-id]").forEach((button) => {
+        button.addEventListener("click", () => openIssue(Number(button.dataset.issueId)));
+      });
+    }
+
+    async function openIssue(issueId) {
+      const fallbackTicket = tickets.find((item) => item.id === issueId);
+      selectedId = issueId;
+      showView("issue");
+      pageTitle.textContent = `Заявка #${issueId}`;
+      pageSubtitle.textContent = "Загружаю полную карточку";
+      issueShell.innerHTML = `
+        <div class="issue-main">
+          <div class="issue-title-row">
+            <h2>Загружаю заявку #${escapeHtml(issueId)}...</h2>
+          </div>
+        </div>
+      `;
+
+      try {
+        const data = await loadRedmineIssue(issueId);
+        renderIssuePage(data, fallbackTicket);
+        pageTitle.textContent = `Заявка #${issueId}`;
+        pageSubtitle.textContent = data.issue?.subject || "Полная карточка заявки";
+      } catch (error) {
+        renderIssuePage(null, fallbackTicket);
+        pageSubtitle.textContent = `Не удалось загрузить детали: ${error.message}`;
+      }
+    }
+
+    [search, statusFilter, projectFilter].forEach((control) => {
+      control.addEventListener("input", () => {
+        if (control === projectFilter) {
+          projectFilter.dataset.locked = "false";
+        }
+        renderRows();
+        renderDetails();
+      });
+    });
+
+    connectionForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      loadRedmineIssues();
+    });
+
+    authForm.addEventListener("submit", loginWithRedmine);
+    logoutButton.addEventListener("click", logout);
+
+    if (menuRefreshButton) {
+      menuRefreshButton.addEventListener("click", () => {
+        loadRedmineIssues();
+      });
+    }
+
+    projectSearch.addEventListener("input", renderProjects);
+    projectSort.addEventListener("input", renderProjects);
+    projectGrid.addEventListener("click", (event) => {
+      const toggle = event.target.closest("[data-toggle-project]");
+      if (toggle) {
+        const key = String(toggle.dataset.toggleProject);
+        if (collapsedProjects.has(key)) {
+          collapsedProjects.delete(key);
+        } else {
+          collapsedProjects.add(key);
+        }
+        renderProjects();
+        return;
+      }
+
+      const createButton = event.target.closest("[data-create-project]");
+      if (createButton) {
+        openCreateIssue(createButton.dataset.createProject, createButton.dataset.projectId);
+        return;
+      }
+
+      const button = event.target.closest("[data-project]");
+      if (!button) {
+        return;
+      }
+      openProjectTickets(
+        button.dataset.project,
+        button.dataset.projectId,
+        button.dataset.hasChildren === "true"
+      );
+    });
+    refreshProjectsButton.addEventListener("click", () => {
+      const baseUrl = normalizeBaseUrl(redmineUrl.value);
+      const apiKey = redmineKey.value.trim();
+      if (baseUrl && apiKey) {
+        loadRedmineProjects(baseUrl, apiKey);
+      } else {
+        renderProjects();
+      }
+    });
+
+    mainMenuButton.addEventListener("click", () => {
+      showView("menu");
+    });
+
+    backToTicketsButton.addEventListener("click", () => {
+      showView("tickets");
+      renderRows();
+      renderDetails();
+    });
+
+    backToProjectsButton.addEventListener("click", () => {
+      showView("projects");
+    });
+
+    createTracker.addEventListener("change", () => {
+      applyCreateFieldVisibility();
+      renderCreateCustomFields();
+    });
+
+    createIssueReset.addEventListener("click", () => {
+      createSubject.value = "";
+      createDescription.value = "";
+      createStartDate.value = "";
+      createDueDate.value = "";
+      createEstimatedHours.value = "";
+      createDoneRatio.value = "";
+      createPrivate.checked = false;
+      createFiles.value = "";
+      applyCreateFieldVisibility();
+      renderCreateCustomFields();
+      createIssueStatus.textContent = "";
+      createIssueStatus.className = "create-status";
+      createSubject.focus();
+    });
+
+    createIssueForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!createIssueContext) {
+        createIssueStatus.textContent = "Сначала выберите проект.";
+        createIssueStatus.className = "create-status error";
+        return;
+      }
+
+      const subject = createSubject.value.trim();
+      if (!subject) {
+        createIssueStatus.textContent = "Введите тему заявки.";
+        createIssueStatus.className = "create-status error";
+        createSubject.focus();
+        return;
+      }
+
+      const issue = {
+        project_id: createIssueContext.projectId,
+        subject,
+        description: createDescription.value.trim()
+      };
+      if (createTracker.value) {
+        issue.tracker_id = Number(createTracker.value);
+      }
+      if (createStatus.value) {
+        issue.status_id = Number(createStatus.value);
+      }
+      if (isCreateFieldVisible(createPriorityField) && createPriority.value) {
+        issue.priority_id = Number(createPriority.value);
+      }
+      if (isCreateFieldVisible(createAssigneeField) && createAssignee.value) {
+        issue.assigned_to_id = Number(createAssignee.value);
+      }
+      if (createStartDate.value) {
+        issue.start_date = createStartDate.value;
+      }
+      if (isCreateFieldVisible(createDueDateField) && createDueDate.value) {
+        issue.due_date = createDueDate.value;
+      }
+      if (isCreateFieldVisible(createEstimatedHoursField) && createEstimatedHours.value) {
+        issue.estimated_hours = Number(createEstimatedHours.value);
+      }
+      if (isCreateFieldVisible(createDoneRatioField) && createDoneRatio.value) {
+        issue.done_ratio = Number(createDoneRatio.value);
+      }
+      if (isCreateFieldVisible(createPrivateField) && createPrivate.checked) {
+        issue.is_private = true;
+      }
+
+      const customFields = [...createCustomFields.querySelectorAll("[data-custom-field-id]")].map((field) => {
+        const format = field.dataset.customFieldFormat;
+        const value = format === "bool" ? (field.checked ? "1" : "0") : field.value;
+        return {
+          id: Number(field.dataset.customFieldId),
+          value
+        };
+      }).filter((field) => String(field.value ?? "").trim() !== "");
+      if (customFields.length) {
+        issue.custom_fields = customFields;
+      }
+
+      const files = [...createFiles.files];
+
+      createIssueSubmit.disabled = true;
+      createIssueStatus.textContent = files.length ? "Загружаю файлы в Redmine..." : "Создаю заявку в Redmine...";
+      createIssueStatus.className = "create-status";
+      try {
+        if (files.length) {
+          issue.uploads = [];
+          for (const file of files) {
+            issue.uploads.push(await uploadRedmineFile(createIssueContext.baseUrl, createIssueContext.apiKey, file));
+          }
+          createIssueStatus.textContent = "Создаю заявку в Redmine...";
+        }
+        const data = await requestJsonPost(
+          `${getProxyOrigin()}/api/redmine/issues/create`,
+          createIssueContext.apiKey,
+          {
+            base_url: createIssueContext.baseUrl,
+            issue
+          }
+        );
+        const issueId = data.issue?.id;
+        createIssueStatus.textContent = issueId ? `Заявка #${issueId} создана.` : "Заявка создана.";
+        createIssueStatus.className = "create-status ok";
+        if (issueId) {
+          await loadRedmineIssues();
+          openIssue(issueId);
+        }
+      } catch (error) {
+        createIssueStatus.textContent = `Не удалось создать заявку: ${error.message}`;
+        createIssueStatus.className = "create-status error";
+      } finally {
+        createIssueSubmit.disabled = false;
+      }
+    });
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        showView(button.dataset.view);
+      });
+    });
+
+    updateProjectFilter();
+    updateMetrics();
+    renderProjects();
+    updateMenuStatus();
+    showView("menu");
+    renderRows();
+    renderDetails();
+
+    checkAuthSession().then((authenticated) => {
+      if (authenticated && redmineUrl.value && redmineKey.value) {
+        loadRedmineIssues();
+      }
+    });
+</script>
+</body>
+</html>
